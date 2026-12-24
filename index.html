@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EV Độ Shop — Chợ Đồ Xe Điện Độ</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>
+tailwind.config = {
+darkMode: 'class',
+theme: {
+extend: {
+fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+colors: {
+brand: {
+cyan: '#06b6d4',
+glow: '#22d3ee',
+dark: '#0891b2'
+}
+}
+}
+}
+};
+</script>
+<style>
+html { scroll-behavior: smooth; }
+body {
+font-family: 'Inter', system-ui, sans-serif;
+background-color: #020617;
+color: #f1f5f9;
+overflow-x: hidden;
+}
+.glass {
+background: rgba(15, 23, 42, 0.78);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+}
+.hero-overlay {
+background: linear-gradient(180deg, rgba(2,6,23,0.35) 0%, rgba(2,6,23,0.58) 55%, rgba(2,6,23,0.98) 100%);
+}
+.tab-active-shop {
+background: linear-gradient(135deg, #06b6d4, #0284c7);
+color: #fff;
+box-shadow: 0 8px 24px -6px rgba(6, 182, 212, 0.55);
+}
+.tab-active-community {
+background: linear-gradient(135deg, #f59e0b, #ea580c);
+color: #fff;
+box-shadow: 0 8px 24px -6px rgba(245, 158, 11, 0.5);
+}
+@keyframes popIn {
+0% { transform: scale(0.92); opacity: 0; }
+100% { transform: scale(1); opacity: 1; }
+}
+@keyframes heartBeat {
+0% { transform: scale(1); }
+35% { transform: scale(1.32); }
+65% { transform: scale(0.95); }
+100% { transform: scale(1); }
+}
+.animate-pop { animation: popIn 0.2s ease-out; }
+.animate-heart { animation: heartBeat 0.35s ease-in-out; }
+.custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scroll::-webkit-scrollbar-track { background: #0f172a; }
+.custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+</style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+​<!-- Fullscreen Auth Gate (Login / Register shown every visit) -->
+<div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950 overflow-y-auto">
+<div class="absolute inset-0">
+<img src="assets/hero-xe-dien-do.jpg"
+alt="Nền xe điện độ" class="w-full h-full object-cover object-center opacity-35" />
+<div class="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/85 to-slate-950"></div>
+</div>
+​<div class="animate-pop relative z-10 w-full max-w-md glass border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden">
+<!-- Auth Brand Header -->
+<div class="px-6 pt-6 pb-4 text-center border-b border-slate-800/80">
+<div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+<i data-lucide="zap" class="w-6 h-6 text-white"></i>
+</div>
+<h2 class="text-2xl font-extrabold text-white tracking-tight">EV Độ Shop</h2>
+<p class="text-xs text-slate-300 mt-1">Đăng nhập hoặc đăng ký tài khoản để vào chợ đồ xe điện độ</p>
+​<!-- Auth Tabs -->
+<div class="mt-4 grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950/90 border border-slate-800">
+<button id="authTabLogin" type="button"
+class="py-2 rounded-xl text-sm font-bold transition bg-cyan-500 text-slate-950 shadow">
+Đăng nhập
+</button>
+<button id="authTabRegister" type="button"
+class="py-2 rounded-xl text-sm font-bold transition text-slate-400 hover:text-white">
+Đăng kí
+</button>
+</div>
+</div>
+​<!-- Login Form -->
+<form id="loginForm" class="p-6 space-y-4">
+<div id="loginError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium"></div>
+<div id="loginSuccess" class="hidden p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-medium"></div>
+​<div>
+<label for="loginUsername" class="block text-xs font-semibold text-slate-300 mb-1.5">Tên tài khoản</label>
+<div class="relative">
+<i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+<input id="loginUsername" type="text" required autocomplete="username" placeholder="Nhập tên đăng nhập"
+class="w-full bg-slate-950/90 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500" />
+</div>
+</div>
+​<div>
+<label for="loginPassword" class="block text-xs font-semibold text-slate-300 mb-1.5">Mật khẩu</label>
+<div class="relative">
+<i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+<input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu"
+class="w-full bg-slate-950/90 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500" />
+</div>
+</div>
+​<button type="submit"
+class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-500 hover:from-cyan-400 hover:to-sky-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 transition active:scale-[0.98]">
+Đăng nhập
+</button>
+​<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-[11px] text-slate-400 space-y-1">
+<p><span class="text-cyan-400 font-semibold">• Chủ shop (Admin):</span> được đăng bài ở cả <strong class="text-slate-200">Chủ shop bán</strong> & <strong class="text-slate-200">Cộng đồng bán</strong>.</p>
+<p><span class="text-amber-400 font-semibold">• Tài khoản đăng kí:</span> xem & tương tác cả 2 mục, chỉ đăng bài ở <strong class="text-slate-200">Cộng đồng bán</strong> (tự xóa sau 7 ngày).</p>
+</div>
+</form>
+​<!-- Register Form -->
+<form id="registerForm" class="hidden p-6 space-y-4">
+<div id="registerError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-medium"></div>
+​<div>
+<label for="registerUsername" class="block text-xs font-semibold text-slate-300 mb-1.5">Tên tài khoản</label>
+<div class="relative">
+<i data-lucide="user-plus" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+<input id="registerUsername" type="text" required autocomplete="off" placeholder="Đặt tên đăng nhập"
+class="w-full bg-slate-950/90 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500" />
+</div>
+</div>
+​<div>
+<label for="registerPassword" class="block text-xs font-semibold text-slate-300 mb-1.5">Mật khẩu</label>
+<div class="relative">
+<i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+<input id="registerPassword" type="password" required autocomplete="new-password" placeholder="Đặt mật khẩu"
+class="w-full bg-slate-950/90 border border-slate-700 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500" />
+</div>
+</div>
+​<button type="submit"
+class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition active:scale-[0.98]">
+Đăng kí tài khoản
+</button>
+​<p class="text-[11px] text-slate-400 text-center">
+Đăng kí xong hệ thống sẽ chuyển về mục Đăng nhập để bạn đăng nhập bằng tên và mật khẩu vừa tạo.
+</p>
+</form>
+</div>
+</div>
+​<!-- Sticky Top Nav -->
+<header class="sticky top-0 z-40 glass border-b border-slate-800/80">
+<div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+<button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group shrink-0">
+<div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 group-hover:scale-105 transition">
+<i data-lucide="zap" class="w-4 h-4 text-white"></i>
+</div>
+<div class="leading-tight">
+<div class="font-extrabold text-sm sm:text-base tracking-tight text-white">EV Độ Shop</div>
+<div class="text-[10px] text-cyan-400 font-medium tracking-wide uppercase">Đồ chơi xe điện độ</div>
+</div>
+</button>
+​<div class="hidden sm:flex items-center flex-1 max-w-xs mx-2">
+<div class="relative w-full">
+<i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+<input id="searchInputDesktop" type="text" placeholder="Tìm phuộc, IC, pin, mâm..."
+class="w-full bg-slate-900/90 border border-slate-700/80 rounded-full pl-9 pr-3 py-1.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition" />
+</div>
+</div>
+​<div class="flex items-center gap-2 shrink-0">
+<div id="userChip" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700/80 text-xs">
+<i data-lucide="user" class="w-3.5 h-3.5 text-cyan-400"></i>
+<span id="userChipName" class="font-semibold text-white max-w-[100px] truncate"></span>
+<span id="userChipRole" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"></span>
+</div>
+<button id="openPostModalBtn" type="button"
+class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-md shadow-cyan-500/20">
+<i data-lucide="plus-circle" class="w-4 h-4"></i>
+<span>Đăng bài</span>
+</button>
+<button id="logoutBtn" type="button" title="Đăng xuất"
+class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 hover:bg-rose-600/90 text-slate-200 hover:text-white border border-slate-700 transition">
+<i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+<span class="hidden md:inline">Đăng xuất</span>
+</button>
+</div>
+</div>
+</header>
+​<!-- Hero Cover Banner (Xe điện độ theme) -->
+<section class="relative w-full overflow-hidden border-b border-slate-800/80">
+<div class="relative h-64 sm:h-80 md:h-96 w-full">
+<img src="assets/hero-xe-dien-do.jpg"
+alt="Ảnh bìa xe điện độ"
+class="w-full h-full object-cover object-center" />
+<div class="hero-overlay absolute inset-0"></div>
+​<div class="absolute inset-0 max-w-5xl mx-auto px-4 pb-6 sm:pb-8 flex flex-col justify-end">
+<div class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-slate-900/80 border border-cyan-500/40 text-cyan-300 text-xs font-medium mb-3 backdrop-blur-sm">
+<span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+Chuyên phụ tùng & giao lưu xe điện độ
+</div>
+<h1 class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight drop-shadow-lg leading-tight">
+Đam Mê <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-sky-300">Xe Điện Độ</span>
+</h1>
+<p class="mt-2 text-xs sm:text-sm md:text-base text-slate-200/90 max-w-xl drop-shadow">
+Khám phá đồ độ chính hãng từ Chủ shop và sàn đăng bài tự do cho Cộng đồng (bài đăng cộng đồng tự động ẩn sau 7 ngày).
+</p>
+​<!-- 2 Primary Buttons Requested -->
+<div class="mt-5 grid grid-cols-2 gap-3 max-w-lg">
+<button id="tabShopBtn" type="button"
+class="tab-active-shop flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base transition-all duration-200 border border-white/10 active:scale-95">
+<i id="tabShopLockIcon" data-lucide="store" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"></i>
+<span>Chủ shop bán</span>
+<span id="shopCountBadge" class="ml-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/25 text-white">0</span>
+</button>
+​<button id="tabCommunityBtn" type="button"
+class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base transition-all duration-200 bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-slate-700/80 active:scale-95 backdrop-blur-sm">
+<i data-lucide="users" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"></i>
+<span>Cộng đồng bán</span>
+<span id="communityCountBadge" class="ml-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-700/80 text-slate-200">0</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+​<!-- Main Content -->
+<main class="max-w-5xl mx-auto px-4 py-6">
+​<!-- Mobile Search -->
+<div class="sm:hidden mb-4">
+<div class="relative w-full">
+<i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+<input id="searchInputMobile" type="text" placeholder="Tìm phuộc, IC, pin, mâm..."
+class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-500 transition" />
+</div>
+</div>
+​<!-- Section Info Strip & Sort/Filter -->
+<div id="sectionBanner" class="mb-5 p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-start gap-3">
+<div id="sectionIconBox" class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0">
+<i data-lucide="badge-check" class="w-5 h-5"></i>
+</div>
+<div>
+<h2 id="sectionTitle" class="font-bold text-base text-white">Kênh Chủ Shop Bán</h2>
+<p id="sectionDesc" class="text-xs sm:text-sm text-slate-400">Bài đăng sản phẩm, video review, link mua hàng chính thức từ shop. Lưu giữ vĩnh viễn.</p>
+</div>
+</div>
+​<div class="flex items-center gap-2 shrink-0 flex-wrap">
+<select id="sortSelect" aria-label="Sắp xếp bài đăng"
+class="bg-slate-950 border border-slate-700/80 text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-cyan-500">
+<option value="newest">Mới nhất</option>
+<option value="popular">Nhiều tim & like</option>
+<option value="expiring" id="sortExpiringOption" class="hidden">Sắp hết hạn</option>
+</select>
+<button id="inlineCreateBtn" type="button"
+class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition">
+<i data-lucide="video" class="w-4 h-4"></i>
+<span id="inlineCreateLabel">Đăng bài shop</span>
+</button>
+</div>
+</div>
+​<!-- Feed Container -->
+<div id="feedContainer" class="space-y-5"></div>
+​<!-- Empty State -->
+<div id="emptyState" class="hidden text-center py-14 px-4 rounded-2xl bg-slate-900/50 border border-dashed border-slate-800">
+<div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-slate-800/80 flex items-center justify-center text-slate-400">
+<i data-lucide="package-open" class="w-7 h-7"></i>
+</div>
+<h3 class="font-bold text-slate-200 text-base">Chưa có bài đăng nào</h3>
+<p class="text-sm text-slate-400 mt-1 max-w-sm mx-auto">Hãy là người đầu tiên chia sẻ video, ảnh và link đồ xe điện độ ở mục này!</p>
+<button id="emptyCreateBtn" type="button"
+class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition">
+<i data-lucide="plus" class="w-4 h-4"></i>
+Đăng bài ngay
+</button>
+</div>
+​</main>
+​<!-- Create Post Modal -->
+<div id="postModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+<div class="animate-pop w-full max-w-lg bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden my-auto">
+<div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+<div class="flex items-center gap-2.5">
+<div id="modalBadgeIcon" class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+<i data-lucide="upload-cloud" class="w-4 h-4"></i>
+</div>
+<div>
+<h3 id="modalTitle" class="font-bold text-white text-base">Đăng bài mới</h3>
+<p id="modalSub" class="text-[11px] text-slate-400">Hỗ trợ caption, link sản phẩm, ảnh và video</p>
+</div>
+</div>
+<button id="closePostModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+​<form id="postForm" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto custom-scroll">
+<!-- Target Channel Selector -->
+<div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800">
+<button type="button" id="targetShopBtn"
+class="py-2 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950">
+Chủ shop bán (Vĩnh viễn)
+</button>
+<button type="button" id="targetCommunityBtn"
+class="py-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+Cộng đồng bán (7 ngày)
+</button>
+</div>
+​<div id="communityNoticeBox" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-start gap-2">
+<i data-lucide="clock" class="w-4 h-4 shrink-0 mt-0.5 text-amber-400"></i>
+<span>Bài đăng trong mục <strong>Cộng đồng bán</strong> sẽ hiển thị đồng hồ đếm ngược và <strong>tự động xóa sau đúng 1 tuần (7 ngày)</strong> kể từ lúc đăng.</span>
+</div>
+​<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<label for="postAuthor" class="block text-xs font-semibold text-slate-300 mb-1">Tên hiển thị</label>
+<input id="postAuthor" type="text" required placeholder="VD: Minh EV Độ"
+class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+</div>
+<div>
+<label for="postPrice" class="block text-xs font-semibold text-slate-300 mb-1">Giá bán (tùy chọn)</label>
+<input id="postPrice" type="text" placeholder="VD: 1.850.000đ"
+class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+</div>
+</div>
+​<div>
+<label for="postCaption" class="block text-xs font-semibold text-slate-300 mb-1">Caption / Mô tả sản phẩm *</label>
+<textarea id="postCaption" rows="3" required placeholder="Mô tả chi tiết đồ độ, tình trạng, dòng xe lắp vừa..."
+class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 resize-none"></textarea>
+</div>
+​<div>
+<label for="postLink" class="block text-xs font-semibold text-slate-300 mb-1">Link sản phẩm / Zalo / Facebook (tùy chọn)</label>
+<input id="postLink" type="url" placeholder="https://..."
+class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+</div>
+​<div>
+<label class="block text-xs font-semibold text-slate-300 mb-1.5">Video hoặc Ảnh minh họa</label>
+<div class="grid grid-cols-1 gap-2.5">
+<input id="postVideoUrl" type="url" placeholder="Dán link video (YouTube hoặc file .mp4 / link ảnh)"
+class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+<label for="postFileInput" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-slate-600 hover:border-cyan-400 bg-slate-950/70 text-xs text-slate-300 cursor-pointer transition">
+<i data-lucide="film" class="w-4 h-4 text-cyan-400"></i>
+<span id="fileInputLabel">Hoặc chọn file Video / Ảnh từ thiết bị</span>
+<input id="postFileInput" type="file" accept="video/*,image/*" class="hidden" />
+</label>
+<div id="uploadPreviewWrap" class="hidden relative rounded-xl overflow-hidden border border-slate-700 bg-black">
+<button id="clearFileBtn" type="button" class="absolute top-2 right-2 z-10 w-7 h-7 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-rose-600 transition">
+<i data-lucide="x" class="w-4 h-4"></i>
+</button>
+<div id="uploadPreviewContent"></div>
+</div>
+</div>
+</div>
+​<div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+<button id="cancelPostBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+Hủy
+</button>
+<button id="submitPostBtn" type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-lg shadow-cyan-500/20">
+Đăng bài ngay
+</button>
+</div>
+</form>
+</div>
+</div>
+​<!-- Buy / Checkout Modal (Only for Chủ shop bán posts) -->
+<div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+<div class="animate-pop w-full max-w-md bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden my-auto">
+​<!-- Step 1: Address & Phone -->
+<div id="checkoutStep1">
+<div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 bg-white">
+<div class="flex items-center gap-2">
+<i data-lucide="map-pin" class="w-5 h-5 text-[#ee4d2d]"></i>
+<h3 class="font-bold text-base text-slate-900">Địa chỉ nhận hàng</h3>
+</div>
+<button id="closeCheckoutBtn1" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 transition">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+​<form id="checkoutAddressForm" class="p-4 space-y-3.5">
+<div id="checkoutProductPreview1" class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200"></div>
+​<div>
+<label for="buyerName" class="block text-xs font-semibold text-slate-700 mb-1">Họ tên người nhận</label>
+<input id="buyerName" type="text" required placeholder="Nhập họ và tên"
+class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#ee4d2d] focus:ring-1 focus:ring-[#ee4d2d]" />
+</div>
+​<div>
+<label for="buyerPhone" class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại *</label>
+<input id="buyerPhone" type="tel" required placeholder="VD: 0912345678"
+class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#ee4d2d] focus:ring-1 focus:ring-[#ee4d2d]" />
+</div>
+​<div>
+<label for="buyerAddress" class="block text-xs font-semibold text-slate-700 mb-1">Địa chỉ nhà *</label>
+<textarea id="buyerAddress" rows="3" required placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành..."
+class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#ee4d2d] focus:ring-1 focus:ring-[#ee4d2d] resize-none"></textarea>
+</div>
+​<div id="checkoutAddressErr" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+​<button type="submit"
+class="w-full py-3 rounded-xl bg-[#ee4d2d] hover:bg-[#d73211] text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+Tiếp tục
+</button>
+</form>
+</div>
+​<!-- Step 2: Payment Summary (Shopee-style like screenshot, WITHOUT payment methods) -->
+<div id="checkoutStep2" class="hidden bg-slate-100">
+<!-- Header -->
+<div class="flex items-center justify-between px-3 py-3 bg-white border-b border-slate-200">
+<div class="flex items-center gap-2">
+<button id="backToStep1Btn" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-[#ee4d2d] transition" title="Quay lại sửa địa chỉ">
+<i data-lucide="arrow-left" class="w-5 h-5"></i>
+</button>
+<h3 class="font-semibold text-lg text-slate-900">Thanh toán</h3>
+</div>
+<button id="closeCheckoutBtn2" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 transition">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+​<!-- Address Summary Row -->
+<button id="editAddressRowBtn" type="button"
+class="w-full px-4 py-3 bg-white border-b border-slate-200 flex items-start gap-2.5 text-left hover:bg-slate-50 transition">
+<i data-lucide="map-pin" class="w-4 h-4 text-[#ee4d2d] shrink-0 mt-0.5"></i>
+<div class="flex-1 min-w-0 text-xs sm:text-sm leading-snug">
+<div class="font-semibold text-slate-900">
+<span id="summaryBuyerName"></span>
+<span class="text-slate-400 font-normal mx-1">|</span>
+<span id="summaryBuyerPhone" class="text-slate-700 font-medium"></span>
+</div>
+<div id="summaryBuyerAddress" class="text-slate-600 mt-0.5 break-words"></div>
+</div>
+<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0 mt-1"></i>
+</button>
+​<!-- Product Card -->
+<div class="mt-2 bg-white px-4 py-3 border-y border-slate-200">
+<div class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-2.5">
+<i data-lucide="store" class="w-3.5 h-3.5 text-[#ee4d2d]"></i>
+<span id="summaryShopName">Chủ Shop EV Độ</span>
+</div>
+<div id="summaryProductCard" class="flex items-start gap-3"></div>
+</div>
+​<!-- Chi tiết thanh toán (NO payment method section) -->
+<div class="mt-2 bg-white px-4 py-4 border-y border-slate-200">
+<h4 class="text-sm font-semibold text-slate-900 mb-3">Chi tiết thanh toán</h4>
+<div class="space-y-2 text-xs sm:text-sm">
+<div class="flex items-center justify-between text-slate-600">
+<span>Tổng tiền hàng</span>
+<span id="summaryItemPrice" class="text-slate-800 font-medium"></span>
+</div>
+<div class="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between text-base font-bold text-slate-900">
+<span>Tổng thanh toán</span>
+<span id="summaryTotalPrice" class="text-[#ee4d2d]"></span>
+</div>
+</div>
+</div>
+​<p class="px-4 py-3 text-[11px] text-slate-500 leading-relaxed bg-white mt-2 border-t border-slate-200">
+Nhấn "Đặt hàng" đồng nghĩa với việc bạn xác nhận thông tin địa chỉ nhà và số điện thoại nhận hàng.
+</p>
+​<!-- Sticky Bottom Checkout Bar -->
+<div class="flex items-center justify-between gap-3 px-4 py-3 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+<div class="text-right flex-1 min-w-0">
+<div class="text-xs text-slate-600">Tổng cộng</div>
+<div id="summaryFooterTotal" class="text-lg font-extrabold text-[#ee4d2d] leading-tight truncate"></div>
+</div>
+<button id="placeOrderBtn" type="button"
+class="px-7 py-3 rounded-lg bg-[#ee4d2d] hover:bg-[#d73211] text-white font-bold text-sm shadow transition active:scale-[0.98] shrink-0">
+Đặt hàng
+</button>
+</div>
+</div>
+​<!-- Step 3: QR Code Pre-payment Confirmation -->
+<div id="checkoutStepSuccess" class="hidden bg-white">
+<div class="flex items-center justify-between px-3 py-3 border-b border-slate-200">
+<div class="flex items-center gap-2">
+<button id="backToStep2Btn" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-[#ee4d2d] transition" title="Quay lại">
+<i data-lucide="arrow-left" class="w-5 h-5"></i>
+</button>
+<h3 class="font-bold text-base text-slate-900">Quét mã thanh toán</h3>
+</div>
+<button id="closeCheckoutBtn3" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 transition">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+</div>
+​<div class="p-5 text-center space-y-3">
+<div class="inline-block p-2.5 bg-white rounded-2xl border-2 border-slate-200 shadow-sm">
+<img src="assets/qr-thanh-toan.jpg"
+alt="Mã QR thanh toán"
+class="w-56 h-56 sm:w-64 sm:h-64 object-contain mx-auto" />
+</div>
+​<div class="pt-1">
+<div class="text-xs font-medium text-slate-500 uppercase tracking-wide">Số tiền cần thanh toán</div>
+<div id="qrAmountText" class="text-2xl sm:text-3xl font-extrabold text-[#ee4d2d] mt-0.5"></div>
+</div>
+​<p class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+Thanh toán trước , để khỏi bị bom hàng
+</p>
+​<div id="orderSuccessDetails" class="text-left bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1 text-slate-700"></div>
+​<button id="doneCheckoutBtn" type="button" disabled aria-disabled="true"
+class="w-full py-3 rounded-xl bg-[#ee4d2d]/40 text-white/70 font-bold text-sm opacity-60 cursor-not-allowed select-none">
+Hoàn tất
+</button>
+</div>
+</div>
+​</div>
+</div>
+​<!-- Image Lightbox Modal -->
+<div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4">
+<button id="closeLightboxBtn" type="button" class="absolute top-4 right-4 p-2 rounded-full bg-slate-800/80 text-white hover:bg-slate-700 transition">
+<i data-lucide="x" class="w-5 h-5"></i>
+</button>
+<img id="lightboxImg" src="" alt="Xem ảnh lớn" class="max-w-full max-h-[88vh] rounded-xl shadow-2xl object-contain" />
+</div>
+​<!-- Delete Confirm Modal -->
+<div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+<div class="animate-pop w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl">
+<h3 class="font-bold text-white text-base">Xóa bài đăng?</h3>
+<p class="text-sm text-slate-400 mt-1.5">Bài viết cùng toàn bộ bình luận sẽ bị xóa khỏi danh sách.</p>
+<div class="flex justify-end gap-2 mt-5">
+<button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition">Hủy</button>
+<button id="confirmDeleteBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition">Xóa</button>
+</div>
+</div>
+</div>
+​<!-- Toast Container -->
+<div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 items-center pointer-events-none"></div>
+​<!-- Footer -->
+<footer class="max-w-5xl mx-auto px-4 py-8 mt-6 border-t border-slate-800/80 text-center text-xs text-slate-500">
+<p>EV Độ Shop — Nền tảng mua bán &amp; giao lưu phụ tùng xe điện độ. Dữ liệu demo lưu cục bộ trên trình duyệt của bạn.</p>
+</footer>
+​<script>
+(function () {
+const STORAGE_KEY = 'ev_do_shop_posts_v1';
+const ACCOUNTS_KEY = 'ev_do_shop_accounts_v1';
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = '089798988';
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+​const IMG_SHOCK = 'assets/phuoc-cnc.jpg';
+const IMG_IC = 'assets/pin-ic.jpg';
+const IMG_HERO = 'assets/hero-xe-dien-do.jpg';
+​function uid(prefix = 'id') {
+return prefix + '' + Math.random().toString(36).slice(2, 9) + '' + Date.now().toString(36);
+}
+​function createSeedPosts() {
+const now = Date.now();
+return [
+{
+id: 'shop_1',
+section: 'shop',
+author: 'Chủ Shop EV Độ',
+isShopOwner: true,
+createdAt: now - 3 * HOUR_MS,
+price: '2.450.000đ',
+caption: '🔥 Combo phuộc dầu CNC bình dầu rời + heo dầu 2 piston + đĩa floating chính hãng cho xe điện độ (Xmen, Feliz, Klara, Gogo). Nhún êm, bám cua chắc nịch, bảo hành 12 tháng. Anh em nhắn link bên dưới để giữ suất giảm phí lắp ráp!',
+link: 'https://example.com/combo-phuoc-cnc-ev',
+mediaType: 'image',
+mediaSrc: IMG_SHOCK,
+likes: 42,
+hearts: 68,
+likedByMe: false,
+heartedByMe: false,
+comments: [
+{
+id: 'c_1',
+author: 'Hoàng Nam',
+text: 'Lắp cho Feliz S có phải chế pát không shop ơi?',
+createdAt: now - 2 * HOUR_MS,
+hearts: 4,
+heartedByMe: false,
+replies: [
+{
+id: 'r_1',
+author: 'Chủ Shop EV Độ',
+isShopOwner: true,
+text: 'Dạ Feliz S lắp như zin luôn bạn nhé, tặng kèm đủ ốc titanium ạ!',
+createdAt: now - 90 * 60 * 1000,
+hearts: 6,
+heartedByMe: false
+}
+]
+}
+]
+},
+{
+id: 'shop_2',
+section: 'shop',
+author: 'Chủ Shop EV Độ',
+isShopOwner: true,
+createdAt: now - 26 * HOUR_MS,
+price: '6.900.000đ',
+caption: '⚡ Trọn bộ Pin Lithium dòng xả cao + IC không chổi than vỏ nhôm tản nhiệt CNC. Dây bọc lưới chống cháy xịn sò, bao test tua máy và đề pa ngọt lịm. Xem thông số và đặt hàng tại link đính kèm.',
+link: 'https://example.com/combo-pin-ic-cnc',
+mediaType: 'image',
+mediaSrc: IMG_IC,
+likes: 85,
+hearts: 124,
+likedByMe: false,
+heartedByMe: true,
+comments: [
+{
+id: 'c_2',
+author: 'Tuấn Anh 79',
+text: 'Bộ này chạy IC 80A hay 100A vậy shop?',
+createdAt: now - 14 * HOUR_MS,
+hearts: 2,
+heartedByMe: false,
+replies: []
+}
+]
+},
+{
+id: 'comm_1',
+section: 'community',
+author: 'Khánh Linh EV',
+isShopOwner: false,
+createdAt: now - 12 * HOUR_MS,
+price: '1.150.000đ',
+caption: 'Pass lại dàn đèn bi cầu LED vòng halo + dè carbon mới tháo xe điện độ. Hoạt động hoàn hảo, sáng cắt đẹp không chói mắt. Anh em nào cần ib hoặc bấm link trao đổi nhé (bài đăng tự động hết hạn sau 7 ngày).',
+link: 'https://example.com/pass-den-bi-cau-halo',
+mediaType: 'image',
+mediaSrc: IMG_HERO,
+likes: 19,
+hearts: 31,
+likedByMe: false,
+heartedByMe: false,
+comments: [
+{
+id: 'c_3',
+author: 'Đức Minh',
+text: 'Gần Nha Trang không bạn, qua xem trực tiếp được không?',
+createdAt: now - 5 * HOUR_MS,
+hearts: 1,
+heartedByMe: false,
+replies: [
+{
+id: 'r_2',
+author: 'Khánh Linh EV',
+isShopOwner: false,
+text: 'Có nha bác, inbox link mình gửi địa chỉ ghé test đèn!',
+createdAt: now - 3 * HOUR_MS,
+hearts: 2,
+heartedByMe: false
+}
+]
+}
+]
+},
+{
+id: 'comm_2',
+section: 'community',
+author: 'Bảo Long Độ Xe',
+isShopOwner: false,
+createdAt: now - (6 * DAY_MS + 18 * HOUR_MS),
+price: '890.000đ',
+caption: 'Thanh lý nhanh bộ heo dầu vàng + dây dầu bấm sẵn vừa lên xe khác nên dư. Còn rất mới, anh em nhanh tay chốt trước khi bài tự xóa nha!',
+link: 'https://example.com/thanh-ly-heo-dau',
+mediaType: 'image',
+mediaSrc: IMG_SHOCK,
+likes: 14,
+hearts: 17,
+likedByMe: false,
+heartedByMe: false,
+comments: []
+}
+];
+}
+​// App State
+let state = {
+currentUser: null, // { username, role: 'admin' | 'member' }
+accounts: [],
+activeTab: 'community', // 'shop' | 'community'
+modalTarget: 'community',
+search: '',
+sortBy: 'newest',
+posts: [],
+pendingUpload: null, // { type: 'image'|'video', src: string, name: string }
+deleteTargetId: null,
+openComments: {}, // postId -> boolean
+checkoutPostId: null
+};
+​function loadAccounts() {
+let list = [];
+try {
+const raw = localStorage.getItem(ACCOUNTS_KEY);
+if (raw) {
+const parsed = JSON.parse(raw);
+if (Array.isArray(parsed)) list = parsed;
+}
+} catch (e) {}
+// Ensure admin account always exists with exact credentials
+const hasAdmin = list.some(a => a.username === ADMIN_USER);
+if (!hasAdmin) {
+list.unshift({ username: ADMIN_USER, password: ADMIN_PASS, role: 'admin' });
+} else {
+list = list.map(a => a.username === ADMIN_USER ? { username: ADMIN_USER, password: ADMIN_PASS, role: 'admin' } : a);
+}
+state.accounts = list;
+saveAccounts();
+}
+​function saveAccounts() {
+try {
+localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(state.accounts));
+} catch (e) {}
+}
+​function isAdmin() {
+return state.currentUser && state.currentUser.role === 'admin';
+}
+​function setAuthTab(mode) {
+const tabLogin = document.getElementById('authTabLogin');
+const tabReg = document.getElementById('authTabRegister');
+const loginForm = document.getElementById('loginForm');
+const regForm = document.getElementById('registerForm');
+document.getElementById('loginError').classList.add('hidden');
+document.getElementById('registerError').classList.add('hidden');
+if (mode === 'login') {
+tabLogin.className = 'py-2 rounded-xl text-sm font-bold transition bg-cyan-500 text-slate-950 shadow';
+tabReg.className = 'py-2 rounded-xl text-sm font-bold transition text-slate-400 hover:text-white';
+loginForm.classList.remove('hidden');
+regForm.classList.add('hidden');
+} else {
+document.getElementById('loginSuccess').classList.add('hidden');
+tabReg.className = 'py-2 rounded-xl text-sm font-bold transition bg-amber-500 text-slate-950 shadow';
+tabLogin.className = 'py-2 rounded-xl text-sm font-bold transition text-slate-400 hover:text-white';
+regForm.classList.remove('hidden');
+loginForm.classList.add('hidden');
+}
+}
+function applyUserPermissionsUI() {
+const chip = document.getElementById('userChip');
+const chipName = document.getElementById('userChipName');
+const chipRole = document.getElementById('userChipRole');
+const lockIcon = document.getElementById('tabShopLockIcon');
+const tShopBtn = document.getElementById('targetShopBtn');
+const postAuthor = document.getElementById('postAuthor');
+​if (!state.currentUser) return;
+chip.classList.remove('hidden');
+chip.classList.add('sm:flex');
+chipName.textContent = state.currentUser.username;
+​if (isAdmin()) {
+chipRole.textContent = 'Admin';
+chipRole.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+if (lockIcon) lockIcon.setAttribute('data-lucide', 'store');
+if (tShopBtn) {
+tShopBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+tShopBtn.disabled = false;
+tShopBtn.textContent = 'Chủ shop bán (Vĩnh viễn)';
+}
+if (postAuthor) postAuthor.value = 'Chủ Shop EV Độ';
+} else {
+chipRole.textContent = 'Thành viên';
+chipRole.className = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+if (lockIcon) lockIcon.setAttribute('data-lucide', 'store');
+if (tShopBtn) {
+tShopBtn.classList.add('opacity-40', 'cursor-not-allowed');
+tShopBtn.disabled = true;
+tShopBtn.textContent = '🔒 Chủ shop bán (Chỉ admin)';
+}
+if (postAuthor) postAuthor.value = state.currentUser.username;
+}
+if (window.lucide) lucide.createIcons();
+}
+​function loginAs(userObj) {
+state.currentUser = userObj;
+document.getElementById('authGate').classList.add('hidden');
+state.activeTab = 'shop';
+state.modalTarget = isAdmin() ? 'shop' : 'community';
+applyUserPermissionsUI();
+renderFeed();
+showToast(isAdmin()
+? 'Đăng nhập thành công với quyền Chủ shop (admin)!'
+: Xin chào ${userObj.username}! Bạn có thể xem mục Chủ shop bán và đăng bài ở Cộng đồng bán.);
+}
+​function logout() {
+state.currentUser = null;
+document.getElementById('loginPassword').value = '';
+document.getElementById('loginError').classList.add('hidden');
+document.getElementById('loginSuccess').classList.add('hidden');
+setAuthTab('login');
+document.getElementById('authGate').classList.remove('hidden');
+if (window.lucide) lucide.createIcons();
+}
+​function loadPosts() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (raw) {
+const parsed = JSON.parse(raw);
+if (Array.isArray(parsed) && parsed.length > 0) {
+state.posts = parsed;
+pruneExpiredCommunityPosts(false);
+return;
+}
+}
+} catch (e) { /* ignore storage errors */ }
+state.posts = createSeedPosts();
+savePosts();
+}
+​function savePosts() {
+try {
+// Do not save huge blob URLs permanently? We still store metadata safely
+const serializable = state.posts.map(p => {
+if (p.mediaSrc && p.mediaSrc.startsWith('blob:')) {
+return { ...p };
+}
+return p;
+});
+localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+} catch (e) {
+// Ignore quota exceeded gracefully
+}
+}
+​function pruneExpiredCommunityPosts(notify = true) {
+const now = Date.now();
+const before = state.posts.length;
+state.posts = state.posts.filter(post => {
+if (post.section === 'community') {
+return (now - post.createdAt) < SEVEN_DAYS_MS;
+}
+return true;
+});
+const removed = before - state.posts.length;
+if (removed > 0) {
+savePosts();
+if (notify) {
+showToast(Đã tự động xóa ${removed} bài đăng cộng đồng hết hạn 7 ngày.);
+}
+}
+return removed;
+}
+​function formatRelativeTime(ts) {
+const diff = Math.max(0, Date.now() - ts);
+const mins = Math.floor(diff / 60000);
+if (mins < 1) return 'Vừa xong';
+if (mins < 60) return ${mins} phút trước;
+const hrs = Math.floor(diff / HOUR_MS);
+if (hrs < 24) return ${hrs} giờ trước;
+const days = Math.floor(diff / DAY_MS);
+return ${days} ngày trước;
+}
+​function formatExpiryCountdown(createdAt) {
+const remaining = SEVEN_DAYS_MS - (Date.now() - createdAt);
+if (remaining <= 0) return { text: 'Đã hết hạn', urgent: true };
+const days = Math.floor(remaining / DAY_MS);
+const hours = Math.floor((remaining % DAY_MS) / HOUR_MS);
+const mins = Math.floor((remaining % HOUR_MS) / 60000);
+if (days > 0) {
+return { text: Còn ${days} ngày ${hours} giờ, urgent: days < 1 };
+}
+if (hours > 0) {
+return { text: Còn ${hours} giờ ${mins} phút, urgent: true };
+}
+return { text: Còn ${Math.max(1, mins)} phút, urgent: true };
+}
+​function escapeHtml(str) {
+if (!str) return '';
+return String(str)
+.replace(/&/g, '&amp;')
+.replace(/</g, '&lt;')
+.replace(/>/g, '&gt;')
+.replace(/"/g, '&quot;')
+.replace(/'/g, '&#39;');
+}
+​function sanitizeUrl(url) {
+if (!url) return '';
+const trimmed = url.trim();
+if (/^(https?://)/i.test(trimmed)) return trimmed;
+return '';
+}
+​function parseYouTubeEmbed(url) {
+if (!url) return null;
+const m = url.match(/(?:youtu.be/|youtube.com/(?:watch?v=|embed/|shorts/))([a-zA-Z0-9_-]{11})/);
+return m ? https://www.youtube.com/embed/${m[1]} : null;
+}
+​function detectMediaFromUrl(url) {
+const clean = sanitizeUrl(url);
+if (!clean) return { mediaType: 'none', mediaSrc: '' };
+const yt = parseYouTubeEmbed(clean);
+if (yt) return { mediaType: 'youtube', mediaSrc: yt };
+if (/.(mp4|webm|ogg|mov)(?.)?$/i.test(clean)) return { mediaType: 'video', mediaSrc: clean };
+if (/.(jpg|jpeg|png|gif|webp|avif)(?.)?$/i.test(clean)) return { mediaType: 'image', mediaSrc: clean };
+// Fallback: assume video or link preview
+return { mediaType: 'video', mediaSrc: clean };
+}
+​function showToast(msg) {
+const container = document.getElementById('toastContainer');
+const el = document.createElement('div');
+el.className = 'animate-pop pointer-events-auto px-4 py-2.5 rounded-full bg-slate-800 border border-cyan-500/40 text-white text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2';
+el.innerHTML = &lt;span class=&quot;w-2 h-2 rounded-full bg-cyan-400&quot;&gt;&lt;/span&gt;&lt;span&gt;${escapeHtml(msg)}&lt;/span&gt;;
+container.appendChild(el);
+setTimeout(() => {
+el.style.opacity = '0';
+el.style.transition = 'opacity 0.25s ease';
+setTimeout(() => el.remove(), 260);
+}, 2800);
+}
+​function updateCountsAndHeader() {
+const shopCount = state.posts.filter(p => p.section === 'shop').length;
+const commCount = state.posts.filter(p => p.section === 'community').length;
+​const shopBadge = document.getElementById('shopCountBadge');
+const commBadge = document.getElementById('communityCountBadge');
+if (shopBadge) shopBadge.textContent = shopCount;
+if (commBadge) commBadge.textContent = commCount;
+​const tabShopBtn = document.getElementById('tabShopBtn');
+const tabCommBtn = document.getElementById('tabCommunityBtn');
+const sectionTitle = document.getElementById('sectionTitle');
+const sectionDesc = document.getElementById('sectionDesc');
+const sectionIconBox = document.getElementById('sectionIconBox');
+const inlineCreateLabel = document.getElementById('inlineCreateLabel');
+const sortExpiringOption = document.getElementById('sortExpiringOption');
+​if (state.activeTab === 'shop') {
+tabShopBtn.className = 'tab-active-shop flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base transition-all duration-200 border border-white/10 active:scale-95';
+shopBadge.className = 'ml-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/25 text-white';
+​tabCommBtn.className = 'flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base transition-all duration-200 bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-slate-700/80 active:scale-95 backdrop-blur-sm';
+commBadge.className = 'ml-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-700/80 text-slate-200';
+​sectionTitle.textContent = 'Kênh Chủ Shop Bán';
+sectionDesc.textContent = isAdmin()
+? 'Bài đăng sản phẩm, video review, caption & link mua hàng chính thức từ shop. Lưu giữ vĩnh viễn.'
+: 'Xem sản phẩm, video, link mua hàng từ Chủ shop & thả tim/bình luận. Chỉ tài khoản admin mới được đăng bài tại đây.';
+sectionIconBox.className = 'w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0';
+sectionIconBox.innerHTML = '<i data-lucide="badge-check" class="w-5 h-5"></i>';
+inlineCreateLabel.textContent = 'Đăng bài shop';
+document.getElementById('inlineCreateBtn').classList.toggle('hidden', !isAdmin());
+document.getElementById('emptyCreateBtn').classList.toggle('hidden', !isAdmin());
+sortExpiringOption.classList.add('hidden');
+if (state.sortBy === 'expiring') {
+state.sortBy = 'newest';
+document.getElementById('sortSelect').value = 'newest';
+}
+} else {
+tabCommBtn.className = 'tab-active-community flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base transition-all duration-200 border border-white/10 active:scale-95';
+commBadge.className = 'ml-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-black/25 text-white';
+​tabShopBtn.className = 'flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-bold text-sm sm:text-base transition-all duration-200 bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-slate-700/80 active:scale-95 backdrop-blur-sm';
+shopBadge.className = 'ml-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-700/80 text-slate-200';
+​sectionTitle.textContent = 'Sàn Cộng Đồng Bán (Tự xóa sau 7 ngày)';
+sectionDesc.textContent = 'Mọi người đều có thể đăng bán đồ xe điện độ kèm video, caption & link. Mỗi bài tự động mất sau đúng 1 tuần tính từ lúc đăng.';
+sectionIconBox.className = 'w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0';
+sectionIconBox.innerHTML = '<i data-lucide="flame" class="w-5 h-5"></i>';
+inlineCreateLabel.textContent = 'Đăng bài cộng đồng';
+document.getElementById('inlineCreateBtn').classList.remove('hidden');
+document.getElementById('emptyCreateBtn').classList.remove('hidden');
+sortExpiringOption.classList.remove('hidden');
+}
+}
+function renderMedia(post) {
+if (!post.mediaSrc || post.mediaType === 'none') return '';
+if (post.mediaType === 'image') {
+return &lt;div class=&quot;relative bg-slate-950 overflow-hidden cursor-zoom-in group&quot; data-action=&quot;lightbox&quot; data-src=&quot;${escapeHtml(post.mediaSrc)}&quot;&gt; &lt;img src=&quot;${escapeHtml(post.mediaSrc)}&quot; alt=&quot;Ảnh đồ xe điện độ&quot; class=&quot;w-full max-h-[460px] object-cover group-hover:scale-[1.01] transition duration-300&quot; /&gt; &lt;/div&gt;;
+}
+if (post.mediaType === 'youtube') {
+return &lt;div class=&quot;relative w-full aspect-video bg-black&quot;&gt; &lt;iframe src=&quot;${escapeHtml(post.mediaSrc)}&quot; class=&quot;w-full h-full border-0&quot; allow=&quot;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture&quot; allowfullscreen title=&quot;Video sản phẩm&quot;&gt;&lt;/iframe&gt; &lt;/div&gt;;
+}
+if (post.mediaType === 'video') {
+return &lt;div class=&quot;relative bg-black&quot;&gt; &lt;video src=&quot;${escapeHtml(post.mediaSrc)}&quot; controls playsinline preload=&quot;metadata&quot; class=&quot;w-full max-h-[460px]&quot;&gt;&lt;/video&gt; &lt;/div&gt;;
+}
+return '';
+}
+​function renderCommentTree(post) {
+const comments = post.comments || [];
+if (comments.length === 0) {
+return &lt;p class=&quot;text-xs text-slate-500 py-2 text-center&quot;&gt;Chưa có bình luận nào. Hãy để lại bình luận đầu tiên!&lt;/p&gt;;
+}
+return comments.map(c => {
+const repliesHtml = (c.replies || []).map(r => &lt;div class=&quot;flex gap-2.5 mt-2.5 pl-3 border-l-2 border-slate-700/80&quot;&gt; &lt;div class=&quot;w-7 h-7 rounded-full ${r.isShopOwner ? &#39;bg-cyan-500 text-slate-950&#39; : &#39;bg-slate-700 text-slate-200&#39;} flex items-center justify-center font-bold text-[11px] shrink-0&quot;&gt; ${escapeHtml((r.author || &#39;U&#39;).slice(0, 1).toUpperCase())} &lt;/div&gt; &lt;div class=&quot;flex-1 min-w-0&quot;&gt; &lt;div class=&quot;bg-slate-800/80 rounded-2xl px-3 py-2&quot;&gt; &lt;div class=&quot;flex items-center gap-1.5 flex-wrap&quot;&gt; &lt;span class=&quot;font-semibold text-xs text-white&quot;&gt;${escapeHtml(r.author)}&lt;/span&gt; ${r.isShopOwner ? &#39;&lt;span class=&quot;px-1.5 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30&quot;&gt;Chủ shop&lt;/span&gt;&#39; : &#39;&#39;} &lt;/div&gt; &lt;p class=&quot;text-xs sm:text-sm text-slate-200 mt-0.5 break-words&quot;&gt;${escapeHtml(r.text)}&lt;/p&gt; &lt;/div&gt; &lt;div class=&quot;flex items-center gap-4 mt-1 px-2 text-[11px] text-slate-400&quot;&gt; &lt;span&gt;${formatRelativeTime(r.createdAt)}&lt;/span&gt; &lt;button type=&quot;button&quot; data-action=&quot;heart-reply&quot; data-post-id=&quot;${escapeHtml(post.id)}&quot; data-comment-id=&quot;${escapeHtml(c.id)}&quot; data-reply-id=&quot;${escapeHtml(r.id)}&quot; class=&quot;inline-flex items-center gap-1 font-semibold transition ${r.heartedByMe ? &#39;text-rose-400&#39; : &#39;hover:text-rose-400&#39;}&quot;&gt; &lt;i data-lucide=&quot;heart&quot; class=&quot;w-3.5 h-3.5 ${r.heartedByMe ? &#39;fill-rose-500 text-rose-500&#39; : &#39;&#39;}&quot;&gt;&lt;/i&gt; &lt;span&gt;Tim${r.hearts &gt; 0 ? (${r.hearts}): &#39;&#39;}&lt;/span&gt; &lt;/button&gt; &lt;/div&gt; &lt;/div&gt; &lt;/div&gt;).join('');
+​return &lt;div class=&quot;flex gap-2.5&quot;&gt; &lt;div class=&quot;w-8 h-8 rounded-full ${c.isShopOwner ? &#39;bg-cyan-500 text-slate-950&#39; : &#39;bg-slate-700 text-slate-200&#39;} flex items-center justify-center font-bold text-xs shrink-0&quot;&gt; ${escapeHtml((c.author || &#39;U&#39;).slice(0, 1).toUpperCase())} &lt;/div&gt; &lt;div class=&quot;flex-1 min-w-0&quot;&gt; &lt;div class=&quot;bg-slate-800/90 rounded-2xl px-3.5 py-2.5&quot;&gt; &lt;div class=&quot;flex items-center gap-1.5 flex-wrap&quot;&gt; &lt;span class=&quot;font-semibold text-xs sm:text-sm text-white&quot;&gt;${escapeHtml(c.author)}&lt;/span&gt; ${c.isShopOwner ? &#39;&lt;span class=&quot;px-1.5 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30&quot;&gt;Chủ shop&lt;/span&gt;&#39; : &#39;&#39;} &lt;/div&gt; &lt;p class=&quot;text-xs sm:text-sm text-slate-200 mt-0.5 break-words&quot;&gt;${escapeHtml(c.text)}&lt;/p&gt; &lt;/div&gt; &lt;div class=&quot;flex items-center gap-4 mt-1 px-2 text-[11px] text-slate-400&quot;&gt; &lt;span&gt;${formatRelativeTime(c.createdAt)}&lt;/span&gt; &lt;button type=&quot;button&quot; data-action=&quot;heart-comment&quot; data-post-id=&quot;${escapeHtml(post.id)}&quot; data-comment-id=&quot;${escapeHtml(c.id)}&quot; class=&quot;inline-flex items-center gap-1 font-semibold transition ${c.heartedByMe ? &#39;text-rose-400&#39; : &#39;hover:text-rose-400&#39;}&quot;&gt; &lt;i data-lucide=&quot;heart&quot; class=&quot;w-3.5 h-3.5 ${c.heartedByMe ? &#39;fill-rose-500 text-rose-500&#39; : &#39;&#39;}&quot;&gt;&lt;/i&gt; &lt;span&gt;Tim${c.hearts &gt; 0 ?
+({c.hearts})` : &#39;&#39;}&lt;/span&gt;
+&lt;/button&gt;
+&lt;button type=&quot;button&quot; data-action=&quot;toggle-reply&quot; data-post-id=&quot;{escapeHtml(post.id)}" data-comment-id="${escapeHtml(c.id)}"
+class="font-semibold hover:text-cyan-400 transition">
+Trả lời
+</button>
+</div>
+​${repliesHtml}
+​<!-- Reply Form -->
+<form id="reply-form-{escapeHtml(c.id)}&quot; data-action=&quot;submit-reply&quot; data-post-id=&quot;{escapeHtml(post.id)}" data-comment-id="{escapeHtml(c.id)}&quot;
+class=&quot;hidden mt-2.5 pl-3 border-l-2 border-cyan-500/40 flex flex-col sm:flex-row gap-2&quot;&gt;
+&lt;input type=&quot;text&quot; name=&quot;replyAuthor&quot; placeholder=&quot;Tên bạn&quot; value=&quot;{escapeHtml(state.currentUser ? state.currentUser.username : 'Thành viên')}"
+class="sm:w-28 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+<div class="flex flex-1 gap-1.5">
+<input type="text" name="replyText" required placeholder="Viết câu trả lời..."
+class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+<button type="submit" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold shrink-0 transition">
+Gửi
+</button>
+</div>
+</form>
+</div>
+</div>
+`;
+}).join('');
+}
+​function countAllComments(post) {
+return (post.comments || []).reduce((sum, c) => sum + 1 + (c.replies ? c.replies.length : 0), 0);
+}
+​function renderFeed() {
+updateCountsAndHeader();
+const feed = document.getElementById('feedContainer');
+const empty = document.getElementById('emptyState');
+​const query = state.search.trim().toLowerCase();
+let filtered = state.posts.filter(p => p.section === state.activeTab);
+if (query) {
+filtered = filtered.filter(p =>
+(p.caption || '').toLowerCase().includes(query) ||
+(p.author || '').toLowerCase().includes(query) ||
+(p.price || '').toLowerCase().includes(query)
+);
+}
+​if (state.sortBy === 'popular') {
+filtered.sort((a, b) => (b.hearts + b.likes) - (a.hearts + a.likes));
+} else if (state.sortBy === 'expiring' && state.activeTab === 'community') {
+filtered.sort((a, b) => a.createdAt - b.createdAt);
+} else {
+filtered.sort((a, b) => b.createdAt - a.createdAt);
+}
+​if (filtered.length === 0) {
+feed.innerHTML = '';
+empty.classList.remove('hidden');
+if (window.lucide) lucide.createIcons();
+return;
+}
+empty.classList.add('hidden');
+​feed.innerHTML = filtered.map(post => {
+const isComm = post.section === 'community';
+const expiry = isComm ? formatExpiryCountdown(post.createdAt) : null;
+const totalComments = countAllComments(post);
+const safeLink = sanitizeUrl(post.link);
+const showComments = state.openComments[post.id] !== undefined ? state.openComments[post.id] : true;
+​return &lt;article class=&quot;bg-slate-900 border ${isComm ? &#39;border-amber-500/20&#39; : &#39;border-slate-800&#39;} rounded-2xl overflow-hidden shadow-lg transition hover:border-slate-700&quot;&gt; &lt;!-- Post Header --&gt; &lt;div class=&quot;p-4 flex items-start justify-between gap-3&quot;&gt; &lt;div class=&quot;flex items-center gap-3 min-w-0&quot;&gt; &lt;div class=&quot;w-10 h-10 rounded-full ${post.isShopOwner ? &#39;bg-gradient-to-br from-cyan-400 to-blue-600 text-white&#39; : &#39;bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950&#39;} flex items-center justify-center font-extrabold text-sm shrink-0 shadow&quot;&gt; ${escapeHtml((post.author || &#39;U&#39;).slice(0, 1).toUpperCase())} &lt;/div&gt; &lt;div class=&quot;min-w-0&quot;&gt; &lt;div class=&quot;flex items-center gap-2 flex-wrap&quot;&gt; &lt;span class=&quot;font-bold text-sm sm:text-base text-white truncate&quot;&gt;${escapeHtml(post.author)}&lt;/span&gt; ${post.isShopOwner ? &#39;&lt;span class=&quot;inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30&quot;&gt;&lt;i data-lucide=&quot;badge-check&quot; class=&quot;w-3 h-3&quot;&gt;&lt;/i&gt;Chủ shop&lt;/span&gt;&#39; : &#39;&lt;span class=&quot;inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30&quot;&gt;Cộng đồng&lt;/span&gt;&#39; } &lt;/div&gt; &lt;div class=&quot;flex items-center gap-2 flex-wrap mt-0.5 text-xs text-slate-400&quot;&gt; &lt;span&gt;${formatRelativeTime(post.createdAt)}&lt;/span&gt; ${expiry ?
+<span data-expiry-id="${escapeHtml(post.id)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold {expiry.urgent ? &#39;bg-rose-500/15 text-rose-300 border border-rose-500/30&#39; : &#39;bg-amber-500/10 text-amber-300 border border-amber-500/25&#39;}&quot;&gt;
+&lt;i data-lucide=&quot;hourglass&quot; class=&quot;w-3 h-3&quot;&gt;&lt;/i&gt;{escapeHtml(expiry.text)}
+</span>
+` : '<span class="text-[11px] text-cyan-400/80">• Lưu vĩnh viễn</span>'}
+</div>
+</div>
+</div>
+​<div class="flex items-center gap-2 shrink-0">
+${post.price ? &lt;span class=&quot;px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-xs sm:text-sm&quot;&gt;${escapeHtml(post.price)}&lt;/span&gt; : ''}
+${post.section === 'shop' ?  &lt;button type=&quot;button&quot; data-action=&quot;buy-post&quot; data-post-id=&quot;${escapeHtml(post.id)}&quot; class=&quot;inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-[#ee4d2d] hover:bg-[#d73211] text-white font-bold text-xs sm:text-sm shadow shadow-orange-600/30 transition active:scale-95&quot;&gt; &lt;i data-lucide=&quot;shopping-bag&quot; class=&quot;w-3.5 h-3.5&quot;&gt;&lt;/i&gt; &lt;span&gt;Mua&lt;/span&gt; &lt;/button&gt; : ''}
+${(isAdmin() || (post.section === 'community' && state.currentUser && post.author === state.currentUser.username)) ?  &lt;button type=&quot;button&quot; data-action=&quot;ask-delete&quot; data-post-id=&quot;${escapeHtml(post.id)}&quot; title=&quot;Xóa bài đăng&quot; class=&quot;p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition&quot;&gt; &lt;i data-lucide=&quot;trash-2&quot; class=&quot;w-4 h-4&quot;&gt;&lt;/i&gt; &lt;/button&gt; : ''}
+</div>
+</div>
+​<!-- Caption -->
+<div class="px-4 pb-3">
+<p class="text-sm sm:text-[15px] text-slate-100 leading-relaxed whitespace-pre-line break-words">${escapeHtml(post.caption)}</p>
+${safeLink ? &lt;a href=&quot;${escapeHtml(safeLink)}&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot; class=&quot;mt-3 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-cyan-500/30 text-cyan-300 text-xs sm:text-sm font-medium transition max-w-full&quot;&gt; &lt;i data-lucide=&quot;external-link&quot; class=&quot;w-4 h-4 shrink-0&quot;&gt;&lt;/i&gt; &lt;span class=&quot;truncate&quot;&gt;${escapeHtml(safeLink)}&lt;/span&gt; &lt;/a&gt; : ''}
+</div>
+​<!-- Media (Image / Video / YouTube) -->
+${renderMedia(post)}
+​<!-- Reaction Bar: Like vs Tim vs Bình luận -->
+<div class="px-4 py-2.5 border-t border-slate-800/80 grid grid-cols-3 gap-2">
+<button type="button" data-action="like-post" data-post-id="${escapeHtml(post.id)}"
+class="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-95 ${post.likedByMe ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40' : 'bg-slate-800/50 hover:bg-slate-800 text-slate-300 border border-transparent'}">
+<i data-lucide="thumbs-up" class="w-4 h-4 {post.likedByMe ? &#39;fill-sky-400 text-sky-400&#39; : &#39;&#39;}&quot;&gt;&lt;/i&gt;
+&lt;span&gt;Like&lt;/span&gt;
+&lt;span class=&quot;font-bold&quot;&gt;{post.likes}</span>
+</button>
+​<button type="button" data-action="heart-post" data-post-id="${escapeHtml(post.id)}"
+class="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition active:scale-95 ${post.heartedByMe ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-slate-800/50 hover:bg-slate-800 text-slate-300 border border-transparent'}">
+<i data-lucide="heart" class="w-4 h-4 {post.heartedByMe ? &#39;fill-rose-500 text-rose-500 animate-heart&#39; : &#39;&#39;}&quot;&gt;&lt;/i&gt;
+&lt;span&gt;Tim&lt;/span&gt;
+&lt;span class=&quot;font-bold&quot;&gt;{post.hearts}</span>
+</button>
+​<button type="button" data-action="toggle-comments" data-post-id="{escapeHtml(post.id)}&quot;
+class=&quot;flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-800/50 hover:bg-slate-800 text-slate-300 border border-transparent&quot;&gt;
+&lt;i data-lucide=&quot;message-circle&quot; class=&quot;w-4 h-4&quot;&gt;&lt;/i&gt;
+&lt;span&gt;Bình luận&lt;/span&gt;
+&lt;span class=&quot;font-bold&quot;&gt;{totalComments}</span>
+</button>
+</div>
+​<!-- Comments Section -->
+<div class="${showComments ? '' : 'hidden'} px-4 py-3.5 bg-slate-950/60 border-t border-slate-800/80 space-y-3.5">
+${renderCommentTree(post)}
+​<!-- Add Comment Form -->
+<form data-action="submit-comment" data-post-id="{escapeHtml(post.id)}&quot; class=&quot;pt-2 border-t border-slate-800/70 flex flex-col sm:flex-row gap-2&quot;&gt;
+&lt;input type=&quot;text&quot; name=&quot;commentAuthor&quot; placeholder=&quot;Tên bạn&quot; value=&quot;{escapeHtml(state.currentUser ? state.currentUser.username : 'Thành viên')}"
+class="sm:w-32 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+<div class="flex flex-1 gap-2">
+<input type="text" name="commentText" required placeholder="Viết bình luận..."
+class="flex-1 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+<button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs sm:text-sm font-bold shrink-0 transition">
+Gửi
+</button>
+</div>
+</form>
+</div>
+</article>
+`;
+}).join('');
+​if (window.lucide) lucide.createIcons();
+}
+​// Modal Controls
+function setModalTarget(target) {
+if (target === 'shop' && !isAdmin()) {
+target = 'community';
+}
+state.modalTarget = target;
+const tShop = document.getElementById('targetShopBtn');
+const tComm = document.getElementById('targetCommunityBtn');
+const notice = document.getElementById('communityNoticeBox');
+const author = document.getElementById('postAuthor');
+​if (target === 'shop') {
+tShop.className = 'py-2 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950';
+tComm.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+notice.classList.add('hidden');
+if (!author.value || author.value === 'Thành viên mới') author.value = 'Chủ Shop EV Độ';
+} else {
+tComm.className = 'py-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950';
+tShop.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+notice.classList.remove('hidden');
+if (!author.value || author.value === 'Chủ Shop EV Độ') author.value = 'Thành viên mới';
+}
+}
+​function openPostModal(target) {
+setModalTarget(target || state.activeTab);
+const modal = document.getElementById('postModal');
+modal.classList.remove('hidden');
+modal.classList.add('flex');
+if (window.lucide) lucide.createIcons();
+}
+​function closePostModal() {
+const modal = document.getElementById('postModal');
+modal.classList.add('hidden');
+modal.classList.remove('flex');
+}
+​function clearPendingUpload() {
+state.pendingUpload = null;
+document.getElementById('postFileInput').value = '';
+document.getElementById('fileInputLabel').textContent = 'Hoặc chọn file Video / Ảnh từ thiết bị';
+document.getElementById('uploadPreviewWrap').classList.add('hidden');
+document.getElementById('uploadPreviewContent').innerHTML = '';
+}
+​function switchTab(tab) {
+state.activeTab = tab;
+pruneExpiredCommunityPosts(true);
+renderFeed();
+}
+​// Bind static controls
+document.getElementById('brandHomeBtn').addEventListener('click', () => {
+window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+document.getElementById('tabShopBtn').addEventListener('click', () => switchTab('shop'));
+document.getElementById('tabCommunityBtn').addEventListener('click', () => switchTab('community'));
+​document.getElementById('openPostModalBtn').addEventListener('click', () => openPostModal(state.activeTab));
+document.getElementById('inlineCreateBtn').addEventListener('click', () => openPostModal(state.activeTab));
+document.getElementById('emptyCreateBtn').addEventListener('click', () => openPostModal(state.activeTab));
+document.getElementById('closePostModalBtn').addEventListener('click', closePostModal);
+document.getElementById('cancelPostBtn').addEventListener('click', closePostModal);
+document.getElementById('targetShopBtn').addEventListener('click', () => setModalTarget('shop'));
+document.getElementById('targetCommunityBtn').addEventListener('click', () => setModalTarget('community'));
+​document.getElementById('postModal').addEventListener('click', (e) => {
+if (e.target.id === 'postModal') closePostModal();
+});
+​function handleSearch(val) {
+state.search = val;
+document.getElementById('searchInputDesktop').value = val;
+document.getElementById('searchInputMobile').value = val;
+renderFeed();
+}
+document.getElementById('searchInputDesktop').addEventListener('input', (e) => handleSearch(e.target.value));
+document.getElementById('searchInputMobile').addEventListener('input', (e) => handleSearch(e.target.value));
+​document.getElementById('sortSelect').addEventListener('change', (e) => {
+state.sortBy = e.target.value;
+renderFeed();
+});
+​document.getElementById('postFileInput').addEventListener('change', (e) => {
+const file = e.target.files && e.target.files[0];
+if (!file) return;
+const isVideo = file.type.startsWith('video/');
+const objectUrl = URL.createObjectURL(file);
+state.pendingUpload = {
+type: isVideo ? 'video' : 'image',
+src: objectUrl,
+name: file.name
+};
+document.getElementById('fileInputLabel').textContent = file.name;
+const preview = document.getElementById('uploadPreviewContent');
+if (isVideo) {
+preview.innerHTML = &lt;video src=&quot;${objectUrl}&quot; controls class=&quot;w-full max-h-48&quot;&gt;&lt;/video&gt;;
+} else {
+preview.innerHTML = &lt;img src=&quot;${objectUrl}&quot; alt=&quot;Preview&quot; class=&quot;w-full max-h-48 object-cover&quot; /&gt;;
+}
+document.getElementById('uploadPreviewWrap').classList.remove('hidden');
+});
+​document.getElementById('clearFileBtn').addEventListener('click', clearPendingUpload);
+​document.getElementById('postForm').addEventListener('submit', (e) => {
+e.preventDefault();
+const author = document.getElementById('postAuthor').value.trim() || (state.modalTarget === 'shop' ? 'Chủ Shop EV Độ' : 'Thành viên');
+const price = document.getElementById('postPrice').value.trim();
+const caption = document.getElementById('postCaption').value.trim();
+const link = document.getElementById('postLink').value.trim();
+const videoUrl = document.getElementById('postVideoUrl').value.trim();
+​if (!caption) return;
+​let mediaType = 'none';
+let mediaSrc = '';
+if (state.pendingUpload) {
+mediaType = state.pendingUpload.type;
+mediaSrc = state.pendingUpload.src;
+} else if (videoUrl) {
+const detected = detectMediaFromUrl(videoUrl);
+mediaType = detected.mediaType;
+mediaSrc = detected.mediaSrc;
+}
+​const newPost = {
+id: uid(state.modalTarget),
+section: state.modalTarget,
+author,
+isShopOwner: state.modalTarget === 'shop',
+createdAt: Date.now(),
+price,
+caption,
+link,
+mediaType,
+mediaSrc,
+likes: 0,
+hearts: 0,
+likedByMe: false,
+heartedByMe: false,
+comments: []
+};
+​state.posts.unshift(newPost);
+savePosts();
+state.activeTab = state.modalTarget;
+​// Reset form
+document.getElementById('postPrice').value = '';
+document.getElementById('postCaption').value = '';
+document.getElementById('postLink').value = '';
+document.getElementById('postVideoUrl').value = '';
+clearPendingUpload();
+closePostModal();
+renderFeed();
+​showToast(newPost.section === 'community'
+? 'Đã đăng bài lên Cộng đồng (tự xóa sau 7 ngày)!'
+: 'Đã đăng bài lên kênh Chủ shop!');
+});
+​// Lightbox
+function closeLightbox() {
+const lb = document.getElementById('lightboxModal');
+lb.classList.add('hidden');
+lb.classList.remove('flex');
+}
+document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+document.getElementById('lightboxModal').addEventListener('click', (e) => {
+if (e.target.id === 'lightboxModal') closeLightbox();
+});
+​// Delete confirm modal
+function closeConfirmModal() {
+state.deleteTargetId = null;
+const cm = document.getElementById('confirmModal');
+cm.classList.add('hidden');
+cm.classList.remove('flex');
+}
+document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+document.getElementById('confirmModal').addEventListener('click', (e) => {
+if (e.target.id === 'confirmModal') closeConfirmModal();
+});
+document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+if (state.deleteTargetId) {
+state.posts = state.posts.filter(p => p.id !== state.deleteTargetId);
+savePosts();
+renderFeed();
+showToast('Đã xóa bài đăng.');
+}
+closeConfirmModal();
+});
+​// Delegated events inside feedContainer
+const feedContainer = document.getElementById('feedContainer');
+​feedContainer.addEventListener('click', (e) => {
+const btn = e.target.closest('[data-action]');
+if (!btn) return;
+const action = btn.dataset.action;
+const postId = btn.dataset.postId;
+​if (action === 'buy-post') {
+const buyPost = state.posts.find(p => p.id === postId && p.section === 'shop');
+if (!buyPost) return;
+openCheckoutModal(buyPost);
+return;
+}
+​if (action === 'lightbox') {
+const src = btn.dataset.src;
+if (!src) return;
+document.getElementById('lightboxImg').src = src;
+const lb = document.getElementById('lightboxModal');
+lb.classList.remove('hidden');
+lb.classList.add('flex');
+return;
+}
+​if (action === 'ask-delete') {
+state.deleteTargetId = postId;
+const cm = document.getElementById('confirmModal');
+cm.classList.remove('hidden');
+cm.classList.add('flex');
+return;
+}
+​const post = state.posts.find(p => p.id === postId);
+if (!post) return;
+​if (action === 'like-post') {
+post.likedByMe = !post.likedByMe;
+post.likes = Math.max(0, post.likes + (post.likedByMe ? 1 : -1));
+savePosts();
+renderFeed();
+} else if (action === 'heart-post') {
+post.heartedByMe = !post.heartedByMe;
+post.hearts = Math.max(0, post.hearts + (post.heartedByMe ? 1 : -1));
+savePosts();
+renderFeed();
+} else if (action === 'toggle-comments') {
+const cur = state.openComments[postId] !== undefined ? state.openComments[postId] : true;
+state.openComments[postId] = !cur;
+renderFeed();
+} else if (action === 'heart-comment') {
+const c = (post.comments || []).find(item => item.id === btn.dataset.commentId);
+if (!c) return;
+c.heartedByMe = !c.heartedByMe;
+c.hearts = Math.max(0, (c.hearts || 0) + (c.heartedByMe ? 1 : -1));
+savePosts();
+renderFeed();
+} else if (action === 'heart-reply') {
+const c = (post.comments || []).find(item => item.id === btn.dataset.commentId);
+if (!c) return;
+const r = (c.replies || []).find(item => item.id === btn.dataset.replyId);
+if (!r) return;
+r.heartedByMe = !r.heartedByMe;
+r.hearts = Math.max(0, (r.hearts || 0) + (r.heartedByMe ? 1 : -1));
+savePosts();
+renderFeed();
+} else if (action === 'toggle-reply') {
+const form = document.getElementById('reply-form-' + btn.dataset.commentId);
+if (form) {
+form.classList.toggle('hidden');
+const input = form.querySelector('input[name="replyText"]');
+if (input && !form.classList.contains('hidden')) input.focus();
+}
+}
+});
+​feedContainer.addEventListener('submit', (e) => {
+const form = e.target.closest('form[data-action]');
+if (!form) return;
+e.preventDefault();
+const action = form.dataset.action;
+const post = state.posts.find(p => p.id === form.dataset.postId);
+if (!post) return;
+​if (action === 'submit-comment') {
+const author = form.commentAuthor.value.trim() || 'Khách hàng';
+const text = form.commentText.value.trim();
+if (!text) return;
+post.comments = post.comments || [];
+post.comments.push({
+id: uid('c'),
+author,
+isShopOwner: author.toLowerCase().includes('chủ shop'),
+text,
+createdAt: Date.now(),
+hearts: 0,
+heartedByMe: false,
+replies: []
+});
+state.openComments[post.id] = true;
+savePosts();
+renderFeed();
+showToast('Đã đăng bình luận!');
+} else if (action === 'submit-reply') {
+const c = (post.comments || []).find(item => item.id === form.dataset.commentId);
+if (!c) return;
+const author = form.replyAuthor.value.trim() || 'Thành viên';
+const text = form.replyText.value.trim();
+if (!text) return;
+c.replies = c.replies || [];
+c.replies.push({
+id: uid('r'),
+author,
+isShopOwner: author.toLowerCase().includes('chủ shop'),
+text,
+createdAt: Date.now(),
+hearts: 0,
+heartedByMe: false
+});
+savePosts();
+renderFeed();
+showToast('Đã trả lời bình luận!');
+}
+});
+​// Auto-check expiration every 30s
+let expiryTimer = null;
+function startExpiryWatcher() {
+if (expiryTimer) clearInterval(expiryTimer);
+expiryTimer = setInterval(() => {
+const removed = pruneExpiredCommunityPosts(true);
+if (removed > 0) {
+renderFeed();
+} else if (state.activeTab === 'community') {
+// Update countdown text smoothly without tearing down open comment inputs
+state.posts.filter(p => p.section === 'community').forEach(p => {
+const badge = document.querySelector([data-expiry-id=&quot;${p.id}&quot;]);
+if (badge) {
+const exp = formatExpiryCountdown(p.createdAt);
+badge.innerHTML = &lt;i data-lucide=&quot;hourglass&quot; class=&quot;w-3 h-3&quot;&gt;&lt;/i&gt;${escapeHtml(exp.text)};
+}
+});
+if (window.lucide) lucide.createIcons();
+}
+}, 30000);
+}
+​// Checkout Flow (ONLY for Chủ shop bán posts)
+function formatShopPrice(rawPrice) {
+if (!rawPrice || !rawPrice.trim()) return 'Liên hệ';
+return rawPrice.trim();
+}
+​function showCheckoutStep(step) {
+document.getElementById('checkoutStep1').classList.toggle('hidden', step !== 1);
+document.getElementById('checkoutStep2').classList.toggle('hidden', step !== 2);
+document.getElementById('checkoutStepSuccess').classList.toggle('hidden', step !== 3);
+if (window.lucide) lucide.createIcons();
+}
+​function closeCheckoutModal() {
+state.checkoutPostId = null;
+const m = document.getElementById('checkoutModal');
+m.classList.add('hidden');
+m.classList.remove('flex');
+}
+​function buildProductMiniHtml(post) {
+const thumb = (post.mediaType === 'image' && post.mediaSrc)
+? &lt;img src=&quot;${escapeHtml(post.mediaSrc)}&quot; alt=&quot;Sản phẩm&quot; class=&quot;w-16 h-16 rounded-lg object-cover border border-slate-200 shrink-0&quot; /&gt;
+: &lt;div class=&quot;w-16 h-16 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0&quot;&gt;&lt;i data-lucide=&quot;package&quot; class=&quot;w-6 h-6&quot;&gt;&lt;/i&gt;&lt;/div&gt;;
+const shortTitle = (post.caption || 'Sản phẩm từ Chủ shop').slice(0, 80) + ((post.caption || '').length > 80 ? '...' : '');
+return ${thumb} &lt;div class=&quot;flex-1 min-w-0&quot;&gt; &lt;p class=&quot;text-xs sm:text-sm font-medium text-slate-800 line-clamp-2 leading-snug&quot;&gt;${escapeHtml(shortTitle)}&lt;/p&gt; &lt;p class=&quot;mt-1 text-sm font-bold text-[#ee4d2d]&quot;&gt;${escapeHtml(formatShopPrice(post.price))}&lt;/p&gt; &lt;/div&gt;;
+}
+function openCheckoutModal(post) {
+state.checkoutPostId = post.id;
+document.getElementById('checkoutProductPreview1').innerHTML = buildProductMiniHtml(post);
+document.getElementById('buyerName').value = state.currentUser ? state.currentUser.username : '';
+document.getElementById('checkoutAddressErr').classList.add('hidden');
+showCheckoutStep(1);
+const m = document.getElementById('checkoutModal');
+m.classList.remove('hidden');
+m.classList.add('flex');
+if (window.lucide) lucide.createIcons();
+}
+​document.getElementById('closeCheckoutBtn1').addEventListener('click', closeCheckoutModal);
+document.getElementById('closeCheckoutBtn2').addEventListener('click', closeCheckoutModal);
+document.getElementById('doneCheckoutBtn').addEventListener('click', closeCheckoutModal);
+document.getElementById('closeCheckoutBtn3').addEventListener('click', closeCheckoutModal);
+document.getElementById('backToStep2Btn').addEventListener('click', () => showCheckoutStep(2));
+document.getElementById('backToStep1Btn').addEventListener('click', () => showCheckoutStep(1));
+document.getElementById('editAddressRowBtn').addEventListener('click', () => showCheckoutStep(1));
+document.getElementById('checkoutModal').addEventListener('click', (e) => {
+if (e.target.id === 'checkoutModal') closeCheckoutModal();
+});
+​document.getElementById('checkoutAddressForm').addEventListener('submit', (e) => {
+e.preventDefault();
+const post = state.posts.find(p => p.id === state.checkoutPostId);
+if (!post) return;
+const name = document.getElementById('buyerName').value.trim();
+const phone = document.getElementById('buyerPhone').value.trim();
+const address = document.getElementById('buyerAddress').value.trim();
+const err = document.getElementById('checkoutAddressErr');
+err.classList.add('hidden');
+​if (!phone || !address) {
+err.textContent = 'Vui lòng nhập đầy đủ số điện thoại và địa chỉ nhà.';
+err.classList.remove('hidden');
+return;
+}
+​const priceText = formatShopPrice(post.price);
+document.getElementById('summaryBuyerName').textContent = name || 'Khách hàng';
+document.getElementById('summaryBuyerPhone').textContent = phone;
+document.getElementById('summaryBuyerAddress').textContent = address;
+document.getElementById('summaryShopName').textContent = post.author || 'Chủ Shop EV Độ';
+document.getElementById('summaryProductCard').innerHTML = buildProductMiniHtml(post);
+document.getElementById('summaryItemPrice').textContent = priceText;
+document.getElementById('summaryTotalPrice').textContent = priceText;
+document.getElementById('summaryFooterTotal').textContent = priceText;
+showCheckoutStep(2);
+});
+​document.getElementById('placeOrderBtn').addEventListener('click', () => {
+const post = state.posts.find(p => p.id === state.checkoutPostId);
+if (!post) return;
+const name = document.getElementById('buyerName').value.trim() || 'Khách hàng';
+const phone = document.getElementById('buyerPhone').value.trim();
+const address = document.getElementById('buyerAddress').value.trim();
+const priceText = formatShopPrice(post.price);
+const orderCode = 'EV' + Math.floor(100000 + Math.random() * 900000);
+​document.getElementById('qrAmountText').textContent = priceText;
+document.getElementById('orderSuccessDetails').innerHTML = &lt;div class=&quot;flex justify-between&quot;&gt;&lt;span class=&quot;text-slate-500&quot;&gt;Mã đơn:&lt;/span&gt;&lt;strong class=&quot;text-slate-900&quot;&gt;#${orderCode}&lt;/strong&gt;&lt;/div&gt; &lt;div class=&quot;flex justify-between&quot;&gt;&lt;span class=&quot;text-slate-500&quot;&gt;Người nhận:&lt;/span&gt;&lt;strong class=&quot;text-slate-900&quot;&gt;${escapeHtml(name)}&lt;/strong&gt;&lt;/div&gt; &lt;div class=&quot;flex justify-between&quot;&gt;&lt;span class=&quot;text-slate-500&quot;&gt;Số điện thoại:&lt;/span&gt;&lt;strong class=&quot;text-slate-900&quot;&gt;${escapeHtml(phone)}&lt;/strong&gt;&lt;/div&gt; &lt;div&gt;&lt;span class=&quot;text-slate-500&quot;&gt;Địa chỉ:&lt;/span&gt; &lt;strong class=&quot;text-slate-900&quot;&gt;${escapeHtml(address)}&lt;/strong&gt;&lt;/div&gt; &lt;div class=&quot;flex justify-between pt-2 border-t border-slate-200&quot;&gt;&lt;span class=&quot;text-slate-600 font-semibold&quot;&gt;Tổng thanh toán:&lt;/span&gt;&lt;strong class=&quot;text-[#ee4d2d] text-sm&quot;&gt;${escapeHtml(priceText)}&lt;/strong&gt;&lt;/div&gt;;
+showCheckoutStep(3);
+showToast(Đã đặt hàng thành công (#${orderCode})!);
+});
+​// Auth events
+document.getElementById('authTabLogin').addEventListener('click', () => setAuthTab('login'));
+document.getElementById('authTabRegister').addEventListener('click', () => setAuthTab('register'));
+document.getElementById('logoutBtn').addEventListener('click', logout);
+​document.getElementById('registerForm').addEventListener('submit', (e) => {
+e.preventDefault();
+const username = document.getElementById('registerUsername').value.trim();
+const password = document.getElementById('registerPassword').value;
+const errBox = document.getElementById('registerError');
+errBox.classList.add('hidden');
+​if (!username || !password) {
+errBox.textContent = 'Vui lòng nhập đầy đủ tên tài khoản và mật khẩu.';
+errBox.classList.remove('hidden');
+return;
+}
+if (state.accounts.some(a => a.username.toLowerCase() === username.toLowerCase())) {
+errBox.textContent = 'Tên tài khoản này đã tồn tại. Vui lòng chọn tên khác.';
+errBox.classList.remove('hidden');
+return;
+}
+​state.accounts.push({ username, password, role: 'member' });
+saveAccounts();
+​document.getElementById('registerUsername').value = '';
+document.getElementById('registerPassword').value = '';
+document.getElementById('loginUsername').value = username;
+document.getElementById('loginPassword').value = '';
+setAuthTab('login');
+const okBox = document.getElementById('loginSuccess');
+okBox.textContent = 'Đăng kí thành công! Hãy nhập mật khẩu để đăng nhập.';
+okBox.classList.remove('hidden');
+document.getElementById('loginPassword').focus();
+});
+​document.getElementById('loginForm').addEventListener('submit', (e) => {
+e.preventDefault();
+const username = document.getElementById('loginUsername').value.trim();
+const password = document.getElementById('loginPassword').value;
+const errBox = document.getElementById('loginError');
+const okBox = document.getElementById('loginSuccess');
+errBox.classList.add('hidden');
+okBox.classList.add('hidden');
+​const matched = state.accounts.find(a => a.username === username && a.password === password);
+if (!matched) {
+errBox.textContent = 'Sai tên tài khoản hoặc mật khẩu. Vui lòng kiểm tra lại!';
+errBox.classList.remove('hidden');
+return;
+}
+loginAs({ username: matched.username, role: matched.role || (matched.username === ADMIN_USER ? 'admin' : 'member') });
+});
+​// Initialize (always show auth gate first on every visit)
+loadAccounts();
+loadPosts();
+renderFeed();
+startExpiryWatcher();
+if (window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>
